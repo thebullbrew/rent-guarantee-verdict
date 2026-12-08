@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Rent Guarantee Verdict — Guarantee Insurance vs Deposit vs Taking the Risk</title>
+<meta name="description" content="Price rent-guarantee insurance against a bigger deposit, a guarantor, and taking the applicant as-is — on expected loss, not fear.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#07080A">
+<style>
+:root{--bg:#07080A;--surface:#0E1013;--text:#F5F3EC;--accent:#E3C878;--accent2:#2A2E35;--muted:#9a978c;--bad:#d98a7a;--good:#a8c69a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+.eyebrow{letter-spacing:.28em;text-transform:uppercase;color:var(--accent);font-size:.72rem;text-align:center}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.02;text-align:center;margin:.3em 0 .15em;font-weight:600}
+.sub{text-align:center;color:var(--muted);font-style:italic;max-width:640px;margin:0 auto 28px;font-size:1.05rem}
+.card{background:var(--surface);border:1px solid #23262c;padding:22px;margin:16px 0}
+h2{font-size:1.35rem;margin:0 0 12px;color:var(--text)} h3{color:var(--accent);margin:18px 0 6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:.85rem;color:var(--muted);letter-spacing:.04em}label span{color:var(--text)}
+input,select{width:100%;background:#07080A;border:1px solid #2c2f36;color:var(--text);padding:10px;font-family:inherit;font-size:1rem;margin-top:4px}
+.hero{text-align:center;padding:34px 20px}.seal{display:inline-block;border:2px solid var(--accent);color:var(--accent);border-radius:50%;width:168px;height:168px;line-height:1.15;padding-top:52px;font-size:1.25rem;letter-spacing:.06em;text-transform:uppercase}
+.big{font-size:clamp(2.2rem,6vw,3.6rem);color:var(--accent);margin:14px 0 2px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}td,th{padding:8px 6px;border-bottom:1px solid #23262c;text-align:right}td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-weight:normal;letter-spacing:.05em}
+.bar{display:flex;height:22px;overflow:hidden;border:1px solid #2c2f36;margin:10px 0}.bar div{height:100%}
+button{background:var(--accent);color:#07080A;border:0;padding:11px 18px;font-family:inherit;font-size:1rem;cursor:pointer;margin:4px 4px 4px 0}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.note{color:var(--muted);font-size:.9rem}.win{color:var(--good);font-weight:bold}
+footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:30px}
+</style></head><body><div class="wrap">
+<div class="eyebrow">The Bull Brew · Daily Tool No. 71</div>
+<h1>The Rent Guarantee<br>Verdict</h1>
+<p class="sub">A guarantee policy, a bigger deposit, a guarantor, or your own nerve. Price all four on expected loss — not on fear, and not on the salesperson's brochure.</p>
+
+<div class="card"><h2>The applicant &amp; the unit</h2><div class="grid">
+<label>Monthly rent ($) <input id="rent" type="number" value="1850"></label>
+<label>Lease term (months) <input id="term" type="number" value="12"></label>
+<label>Chance this tenant defaults (%) <input id="p" type="number" value="18" step="0.5"></label>
+<label>Months of rent lost if they default <input id="unpaid" type="number" value="2.5" step="0.5"></label>
+<label>Eviction + legal cost if it goes bad ($) <input id="legal" type="number" value="3500"></label>
+<label>Turnover / make-ready after a bad exit ($) <input id="turnover" type="number" value="1800"></label>
+<label>Your cash reserve for this unit ($) <input id="reserve" type="number" value="8000"></label>
+<label>Preset
+<select id="preset"><option value="">Custom</option><option value="solid">Solid applicant (6% risk)</option><option value="borderline">Borderline applicant (18%)</option><option value="shaky">Shaky applicant (32%)</option><option value="student">Student, no history (24%)</option></select></label>
+</div></div>
+
+<div class="card"><h2>The three shields</h2><div class="grid">
+<label>Guarantee premium (% of annual rent) <input id="premPct" type="number" value="6.5" step="0.5"></label>
+<label>Guarantee covers unpaid rent up to (months) <input id="coverMonths" type="number" value="6" step="0.5"></label>
+<label>Guarantee covers legal costs (%) <input id="coverLegal" type="number" value="100"></label>
+<label>Extra deposit demanded (extra months) <input id="extraDep" type="number" value="1" step="0.5"></label>
+<label>Guarantor recovery if default (%) <input id="guarRec" type="number" value="60"></label>
+<label>Guarantor hassle / admin cost ($) <input id="guarCost" type="number" value="150"></label>
+</div>
+<p class="note">Deposit logic: extra deposit is cash you already hold, so it offsets the loss dollar-for-dollar — and a tenant who can post it defaults a little less often (modelled as a 15% risk cut per extra month). Guarantor logic: they don't prevent default; they repay a share of the wreckage afterwards.</p></div>
+
+<div class="card hero"><div class="seal" id="seal">—</div><div class="big" id="headline">—</div><p id="verdictLine" style="max-width:620px;margin:6px auto"></p>
+<p class="note" id="worstLine"></p></div>
+
+<div class="card"><h2>Four roads, one lease — expected cost</h2>
+<table><tr><th>Road</th><th>Upfront / certain</th><th>Expected leftover loss</th><th>Expected total</th></tr>
+<tr><td>Take them as-is</td><td>$0</td><td id="r1e">—</td><td id="r1t">—</td></tr>
+<tr><td>Buy the guarantee</td><td id="r2u">—</td><td id="r2e">—</td><td id="r2t">—</td></tr>
+<tr><td>Demand extra deposit</td><td>$0 (their cash, held)</td><td id="r3e">—</td><td id="r3t">—</td></tr>
+<tr><td>Require a guarantor</td><td id="r4u">—</td><td id="r4e">—</td><td id="r4t">—</td></tr></table>
+<h3>Where one bad exit lands</h3><div class="bar" id="bar"></div><p class="note" id="barNote"></p>
+<p id="solvers"></p></div>
+
+<div class="card"><h2>Sensitivity — expected total cost of the guarantee road</h2>
+<p class="note">Rows: default chance. Columns: premium as % of annual rent. The guarantee only earns its keep in the expensive corner.</p>
+<div style="overflow-x:auto"><table id="sens"></table></div></div>
+
+<div class="card"><h2>Save &amp; share</h2>
+<input id="caseName" placeholder="Case name, e.g. Unit 4B — borderline applicant" style="margin-bottom:8px">
+<button onclick="saveCase()">Save case</button><button class="ghost" onclick="copySummary()">Copy summary</button>
+<div id="saved"></div><p class="note" id="copyMsg"></p></div>
+
+<div class="card"><h2>The method</h2><p>One bad exit costs <b>unpaid rent + legal + turnover</b>. Multiply by the honest chance it happens and you get the price of doing nothing. Every shield is then judged the same way: what it costs for certain, plus whatever loss it leaves behind. A guarantee that costs more than the expected loss it removes is not protection — it is a subscription to peace of mind, priced accordingly. And if one bad exit exceeds your reserve, the cheapest expected value is not the whole story: survival outranks arithmetic.</p></div>
+<footer>Client-side only. Your numbers never leave this device. Not insurance or legal advice — read any policy's exclusions before you pay for it.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);const fmt=n=>'$'+Math.round(n).toLocaleString('en-US');
+const presets={solid:{p:6},borderline:{p:18},shaky:{p:32},student:{p:24}};
+function calc(){
+ const rent=+$('rent').value||0,term=+$('term').value||12,p=(+$('p').value||0)/100,unpaid=+$('unpaid').value||0,legal=+$('legal').value||0,turn=+$('turnover').value||0,reserve=+$('reserve').value||0;
+ const premPct=(+$('premPct').value||0)/100,coverM=+$('coverMonths').value||0,coverL=(+$('coverLegal').value||0)/100,extra=+$('extraDep').value||0,gRec=(+$('guarRec').value||0)/100,gCost=+$('guarCost').value||0;
+ const loss=unpaid*rent+legal+turn;
+ const asIs=p*loss;
+ const premium=rent*12*premPct*(term/12);
+ const covered=Math.min(unpaid,coverM)*rent+legal*coverL;
+ const guarTotal=premium+p*Math.max(0,loss-covered);
+ const pDep=p*Math.max(0.3,1-0.15*extra);
+ const depTotal=pDep*Math.max(0,loss-extra*rent);
+ const guar2Total=gCost+p*loss*(1-gRec);
+ const roads=[['TAKE THE RISK',asIs],['BUY THE GUARANTEE',guarTotal],['DEMAND THE DEPOSIT',depTotal],['GET A GUARANTOR',guar2Total]];
+ roads.sort((a,b)=>a[1]-b[1]);
+ let seal=roads[0][0], head='';
+ const second=roads[1][1], best=roads[0][1];
+ if(second-best<150){seal='CLOSE CALL';}
+ if(loss>reserve && seal==='TAKE THE RISK'){seal='COVER THE TAIL';}
+ head=seal==='CLOSE CALL'?('All four roads sit within $150 — pick on hassle, not math'):seal==='COVER THE TAIL'?('Cheapest on average, ruinous on a bad day: one exit costs '+fmt(loss)+' against '+fmt(reserve)+' in reserve'):('Cheapest road by '+fmt(second-best)+' in expected cost over this lease');
+ $('seal').textContent=seal;$('headline').textContent=fmt(best)+' expected cost';$('verdictLine').textContent=head;
+ $('worstLine').textContent='One bad exit, unshielded: '+fmt(loss)+' ('+unpaid+' mo rent + legal + turnover). Expected value of that risk at '+(p*100).toFixed(1)+'% odds: '+fmt(asIs)+'.';
+ $('r1e').textContent=fmt(asIs);$('r1t').textContent=fmt(asIs);
+ $('r2u').textContent=fmt(premium);$('r2e').textContent=fmt(p*Math.max(0,loss-covered));$('r2t').textContent=fmt(guarTotal);
+ $('r3e').textContent=fmt(depTotal);$('r3t').textContent=fmt(depTotal);
+ $('r4u').textContent=fmt(gCost);$('r4e').textContent=fmt(p*loss*(1-gRec));$('r4t').textContent=fmt(guar2Total);
+ // bar: loss anatomy
+ const parts=[[unpaid*rent,'#E3C878','Unpaid rent'],[legal,'#8A2E2E','Legal'],[turn,'#4A5A7A','Turnover']];
+ $('bar').innerHTML=parts.map(x=>'<div style="width:'+(loss?x[0]/loss*100:0)+'%;background:'+x[1]+'"></div>').join('');
+ $('barNote').textContent=parts.map(x=>x[2]+' '+fmt(x[0])).join(' · ');
+ // solvers: break-even premium % and break-even default chance for guarantee vs as-is
+ const bePrem=covered>0? (p*covered)/(rent*12*(term/12))*100 : 0;
+ const beP=covered>0? premium/covered*100:0;
+ $('solvers').innerHTML='Break-even premium: the guarantee pays for itself at any premium under <b>'+bePrem.toFixed(1)+'%</b> of annual rent. Break-even risk: at this premium, it pays once the true default chance passes <b>'+beP.toFixed(1)+'%</b>. The guarantee covers up to <b>'+fmt(covered)+'</b> of a '+fmt(loss)+' bad exit.';
+ // sensitivity
+ let h='<tr><th>Default chance</th>'+[3,5,6.5,8,10,12].map(x=>'<th>'+x+'% prem</th>').join('')+'</tr>';
+ [5,10,15,20,30,40].forEach(pp=>{h+='<tr><td>'+pp+'%</td>'+[3,5,6.5,8,10,12].map(pc=>{const pr=rent*12*pc/100*(term/12);const t=pr+pp/100*Math.max(0,loss-covered);return '<td'+(Math.abs(pc-premPct*100)<0.01?' class="win"':'')+'>'+fmt(t)+'</td>'}).join('')+'</tr>'});
+ $('sens').innerHTML=h;
+ return {seal,best,loss,asIs,guarTotal,depTotal,guar2Total,premium};
+}
+let last={};
+function refresh(){last=calc();renderSaved();}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{if(e.id==='preset'&&presets[e.value]){$('p').value=presets[e.value].p;}refresh();}));
+function saveCase(){const name=$('caseName').value||'Untitled case';const all=JSON.parse(localStorage.getItem('rgv')||'[]');all.push({name,rent:$('rent').value,p:$('p').value,seal:last.seal,best:Math.round(last.best)});localStorage.setItem('rgv',JSON.stringify(all));renderSaved();}
+function renderSaved(){const all=JSON.parse(localStorage.getItem('rgv')||'[]');$('saved').innerHTML=all.length?'<h3>Saved cases</h3>'+all.map(c=>'<p>'+c.name+' — '+c.seal+', '+fmt(c.best)+' expected ('+fmt(+c.rent)+'/mo, '+c.p+'% risk)</p>').join(''):'';}
+function copySummary(){const t='Rent Guarantee Verdict: '+last.seal+' — expected cost '+fmt(last.best)+'. One bad exit = '+fmt(last.loss)+'; as-is expected '+fmt(last.asIs)+'; guarantee road '+fmt(last.guarTotal)+' (premium '+fmt(last.premium)+'); extra-deposit road '+fmt(last.depTotal)+'; guarantor road '+fmt(last.guar2Total)+'.';navigator.clipboard.writeText(t).then(()=>{$('copyMsg').textContent='Copied.'});}
+refresh();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}
+</script></body></html>
